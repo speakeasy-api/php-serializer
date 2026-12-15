@@ -165,6 +165,24 @@ class ContextTest extends TestCase
         $context->stopVisiting($scalar);
     }
 
+    public function testObjectIsOnlyVisitingBetweenStartAndStop()
+    {
+        $context = SerializationContext::create();
+        $context->initialize(
+            'json',
+            $this->createMock(VisitorInterface::class),
+            $this->createMock(GraphNavigator::class),
+            $this->createMock(MetadataFactoryInterface::class)
+        );
+        $object = new \stdClass();
+
+        self::assertFalse($context->isVisiting($object));
+        $context->startVisiting($object);
+        self::assertTrue($context->isVisiting($object));
+        $context->stopVisiting($object);
+        self::assertFalse($context->isVisiting($object));
+    }
+
     public function testInitialTypeCompatibility()
     {
         $context = SerializationContext::create();
